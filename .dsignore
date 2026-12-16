@@ -1,5 +1,0 @@
-# Preview-only showcase — never ships to consumers.
-src/showcase/**
-# The Crystal People Lite app and its mock data layer — built with the system, not part of it.
-src/app/**
-src/services/**
