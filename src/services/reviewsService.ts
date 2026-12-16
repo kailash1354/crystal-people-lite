@@ -1,13 +1,13 @@
 /**
- * Reviews data access — MOCK implementation.
+ * Reviews data access.
  *
- * Seed reviews live in `seed/reviews.ts`; anything the manager submits or
- * edits is kept in the browser's localStorage so it survives a refresh.
- *
- * To connect Supabase, keep the `ReviewsService` interface and replace the
- * bodies with queries against the `reviews` table. The duplicate rule is
- * also enforced in the database by `unique (employee_id, month)` — map that
- * constraint violation (code 23505) to `DuplicateReviewError`.
+ * When Supabase is configured and reachable it is the single source of
+ * truth for every method (list, submit and update alike) — mixing DB rows
+ * (UUID ids) with seed rows (`rev-…` ids) is what caused
+ * "That review no longer exists" on save. Without Supabase, seed reviews
+ * plus a localStorage overlay are used so the demo still works offline.
+ * The duplicate rule is also enforced in the database by
+ * `unique (employee_id, month)` — a 23505 maps to `DuplicateReviewError`.
  */
 import { COMMENT_MAX, COMMENT_MIN, CURRENT_MONTH, wait } from "./config";
 import { SEED_REVIEWS } from "./seed/reviews";
@@ -105,40 +105,97 @@ function validate(scoresAndComment: ReviewPatch) {
   }
 }
 
+type ReviewRow = {
+  id: string;
+  employee_id: string;
+  manager_id: string;
+  month: string;
+  output_quality: Review["outputQuality"];
+  attendance: Review["attendance"];
+  teamwork: Review["teamwork"];
+  comment: string;
+  created_at: string;
+  updated_at: string | null;
+};
+
+const fromRow = (r: ReviewRow): Review => ({
+  id: r.id,
+  employeeId: r.employee_id,
+  managerId: r.manager_id,
+  month: r.month,
+  outputQuality: r.output_quality,
+  attendance: r.attendance,
+  teamwork: r.teamwork,
+  comment: r.comment,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
+});
+
+/** DB reviews, or `null` when Supabase is unconfigured/unreachable/empty. */
 async function dbReviews(): Promise<Review[] | null> {
   if (!supabase) return null;
   const { data, error } = await supabase.from("reviews").select("*").order("month");
   if (error || !data?.length) return null;
-  return data.map((r: any) => ({ id: r.id, employeeId: r.employee_id, managerId: r.manager_id, month: r.month, outputQuality: r.output_quality, attendance: r.attendance, teamwork: r.teamwork, comment: r.comment, createdAt: r.created_at, updatedAt: r.updated_at }));
+  return (data as ReviewRow[]).map(fromRow);
 }
+
+/**
+ * The one list every method reads from, so ids always match the source
+ * that produced them. `fromDb` tells writes where they must land.
+ */
+async function loadAll(): Promise<{ reviews: Review[]; fromDb: boolean }> {
+  const db = await dbReviews().catch(() => null);
+  if (db) return { reviews: db, fromDb: true };
+  return { reviews: all(), fromDb: false };
+}
+
 export const reviewsService: ReviewsService = {
   async list() {
-    const db = await dbReviews().catch(() => null);
-    if (db) return db;
-    await wait();
-    return all();
+    const { reviews, fromDb } = await loadAll();
+    if (!fromDb) await wait();
+    return reviews;
   },
   async listForEmployee(employeeId) {
-    await wait();
-    return all().filter((r) => r.employeeId === employeeId);
+    const { reviews } = await loadAll();
+    return reviews.filter((r) => r.employeeId === employeeId);
   },
   async getForMonth(employeeId, month) {
-    await wait();
-    return all().find((r) => r.employeeId === employeeId && r.month === month) ?? null;
+    const { reviews } = await loadAll();
+    return reviews.find((r) => r.employeeId === employeeId && r.month === month) ?? null;
   },
   async submit(input) {
-    await wait();
     validate(input);
-    const existing = all().find(
+    const { reviews, fromDb } = await loadAll();
+    const existing = reviews.find(
       (r) => r.employeeId === input.employeeId && r.month === input.month,
     );
     if (existing) throw new DuplicateReviewError(existing);
-    if (supabase) {
-      const { data, error } = await supabase.from("reviews").insert({ employee_id: input.employeeId, manager_id: input.managerId, month: input.month, output_quality: input.outputQuality, attendance: input.attendance, teamwork: input.teamwork, comment: input.comment.trim() }).select().single();
-      if (!error && data) return { id: data.id, employeeId: data.employee_id, managerId: data.manager_id, month: data.month, outputQuality: data.output_quality, attendance: data.attendance, teamwork: data.teamwork, comment: data.comment, createdAt: data.created_at, updatedAt: data.updated_at };
-      if (error?.code === "23505") throw new DuplicateReviewError(existing ?? all()[0]!);
-      // fall through to local demo storage on other errors
+    if (fromDb && supabase) {
+      const { data, error } = await supabase
+        .from("reviews")
+        .insert({
+          employee_id: input.employeeId,
+          manager_id: input.managerId,
+          month: input.month,
+          output_quality: input.outputQuality,
+          attendance: input.attendance,
+          teamwork: input.teamwork,
+          comment: input.comment.trim(),
+        })
+        .select()
+        .single();
+      if (!error && data) return fromRow(data as ReviewRow);
+      if (error?.code === "23505") {
+        const clash = await reviewsService.getForMonth(input.employeeId, input.month);
+        if (clash) throw new DuplicateReviewError(clash);
+      }
+      // Never silently fall back to local storage here: list() reads the
+      // DB, so a local-only review would vanish on the next refresh.
+      throw new ReviewValidationError(
+        `The review could not be saved to the database${error ? `: ${error.message}` : "."}`,
+      );
     }
+    await wait();
     const review: Review = {
       ...input,
       comment: input.comment.trim(),
@@ -151,11 +208,41 @@ export const reviewsService: ReviewsService = {
     return review;
   },
   async update(id, patch) {
-    await wait();
     validate(patch);
-    const current = all().find((r) => r.id === id);
+    const { reviews, fromDb } = await loadAll();
+    let current = reviews.find((r) => r.id === id);
+    if (!current && fromDb) {
+      // A seed-style id (`rev-01-2026-12`) can still arrive from a stale
+      // page or localStorage; resolve it to the DB row for the same
+      // employee and month instead of failing the save.
+      const seed = SEED_REVIEWS.find((r) => r.id === id);
+      if (seed) {
+        current = reviews.find(
+          (r) => r.employeeId === seed.employeeId && r.month === seed.month,
+        );
+      }
+    }
     if (!current) throw new ReviewValidationError("That review no longer exists.");
     if (current.month !== CURRENT_MONTH) throw new ReviewLockedError();
+    if (fromDb && supabase) {
+      const { data, error } = await supabase
+        .from("reviews")
+        .update({
+          output_quality: patch.outputQuality,
+          attendance: patch.attendance,
+          teamwork: patch.teamwork,
+          comment: patch.comment.trim(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", current.id)
+        .select()
+        .single();
+      if (!error && data) return fromRow(data as ReviewRow);
+      throw new ReviewValidationError(
+        `The review could not be saved to the database${error ? `: ${error.message}` : "."}`,
+      );
+    }
+    await wait();
     const next: Review = {
       ...current,
       outputQuality: patch.outputQuality,

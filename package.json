@@ -1,5 +1,5 @@
 {
-  "name": "custom_design_system_tanstack_scratch_current",
+  "name": "crystal-people-lite",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,8 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -44,7 +45,6 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
-    "@lovable.dev/vite-tanstack-config": "2.28.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.16",
     "@types/react-dom": "19.2.3",
@@ -53,7 +53,6 @@
     "eslint-plugin-react-hooks": "5.2.0",
     "eslint-plugin-react-refresh": "0.4.26",
     "globals": "15.15.0",
-    "lovable-tagger": "1.3.0",
     "nitro": "3.0.260603-beta",
     "typescript": "5.9.3",
     "typescript-eslint": "8.60.1",

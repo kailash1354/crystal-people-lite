@@ -1,10 +1,7 @@
 /**
- * Employees data access — MOCK implementation.
- *
- * To connect Supabase, keep the `EmployeesService` interface and replace the
- * bodies below with queries against the `employees` table, e.g.
- *   const { data } = await supabase.from("employees").select("*").eq("role", "employee");
- * Nothing outside `src/services/` needs to change.
+ * Employees data access. Supabase is the source of truth when configured
+ * and reachable; seed data is the offline/demo fallback. Every method
+ * reads from the same source so ids never mismatch between screens.
  */
 import { wait } from "./config";
 import { supabase } from "./supabaseClient";
@@ -26,28 +23,39 @@ async function fromDb(): Promise<Employee[] | null> {
   if (!supabase) return null;
   const { data, error } = await supabase.from("employees").select("*");
   if (error || !data?.length) return null;
-  return data.map((r: any) => ({ id: r.id, name: r.name, email: r.email, title: r.title, department: r.department, role: r.role, managerId: r.manager_id, joinedOn: r.joined_on }));
+  return data.map((r) => ({
+    id: r.id as string,
+    name: r.name as string,
+    email: r.email as string,
+    title: r.title as string,
+    department: r.department as Employee["department"],
+    role: r.role as Employee["role"],
+    managerId: (r.manager_id as string | null) ?? null,
+    joinedOn: r.joined_on as string,
+  }));
 }
+async function loadAll(): Promise<Employee[]> {
+  const db = await fromDb().catch(() => null);
+  if (db) return db;
+  await wait();
+  return SEED_EMPLOYEES;
+}
+
 export const employeesService: EmployeesService = {
   async listTeam() {
-    const db = await fromDb().catch(() => null);
-    if (db) return db.filter((e) => e.role === "employee");
-    await wait();
-    return SEED_EMPLOYEES.filter((e) => e.role === "employee");
+    return (await loadAll()).filter((e) => e.role === "employee");
   },
   async getById(id) {
-    await wait();
-    return SEED_EMPLOYEES.find((e) => e.id === id) ?? null;
+    return (await loadAll()).find((e) => e.id === id) ?? null;
   },
   async findByEmail(email) {
-    await wait();
     const needle = email.trim().toLowerCase();
-    return SEED_EMPLOYEES.find((e) => e.email === needle) ?? null;
+    return (await loadAll()).find((e) => e.email.toLowerCase() === needle) ?? null;
   },
   async listDemoAccounts() {
-    await wait(0);
+    const all = await loadAll();
     return DEMO_ACCOUNT_EMAILS.flatMap((email) => {
-      const match = SEED_EMPLOYEES.find((e) => e.email === email);
+      const match = all.find((e) => e.email === email);
       return match ? [match] : [];
     });
   },

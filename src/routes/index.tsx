@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";
@@ -187,13 +187,15 @@ function LoginPage() {
         </div>
 
         <Text size="caption" tone="muted">
-          Sample data only. Built on the{" "}
-          <Link
-            to="/design-system"
+          Sample data only. Built by{" "}
+          <a
+            href="https://kailashaghav.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
             className={cn("rounded-sm text-brand underline-offset-4 hover:underline", focusRing)}
           >
-            Crystal People design system
-          </Link>
+            Kailash Aghav
+          </a>
           .
         </Text>
       </main>

@@ -1,15 +1,20 @@
-// The wrapper already includes TanStack Start, React, Tailwind, tsconfig paths and the @ alias.
-// Add plugins under vite.plugins only: a top-level plugins array duplicates them.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { componentTagger } from "lovable-tagger";
-import { mockupPreviewPlugin } from "./mockupPreviewPlugin";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
+import { defineConfig } from "vite";
+import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  nitro: { preset: "vercel" },
-  vite: {
-    plugins: [
-      mockupPreviewPlugin({ designSystemPolling: true }),
-      { ...componentTagger(), apply: (_config, { mode }) => mode === "development" },
-    ],
+  css: { transformer: "lightningcss" },
+  resolve: {
+    dedupe: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime"],
   },
+  plugins: [
+    tailwindcss(),
+    tsConfigPaths({ projects: ["./tsconfig.json"] }),
+    tanstackStart(),
+    nitro({ preset: "vercel" }),
+    viteReact(),
+  ],
 });

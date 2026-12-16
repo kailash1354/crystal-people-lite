@@ -50,8 +50,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-// Keep this root providers-only: canvas preview routes (/__mockup,
-// /__component) render inside it, so any chrome leaks into every frame.
+// Keep this root providers-only; app chrome lives in the workspace layout.
 // The toast outlet is invisible until a toast is shown, so it lives here too.
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();

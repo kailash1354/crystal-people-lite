@@ -1,4 +1,4 @@
-// Barrel — every component the Crystal People design system exposes.
+// Barrel — every UI component the app exposes.
 export * from "./components/ui/avatar";
 export * from "./components/ui/badge";
 export * from "./components/ui/button";

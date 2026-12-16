@@ -15,13 +15,6 @@ import { Route as WorkspaceRouteImport } from './routes/_workspace'
 import { Route as WorkspaceOverviewRouteImport } from './routes/_workspace.overview'
 import { Route as WorkspaceSettingsRouteImport } from './routes/_workspace.settings'
 import { Route as ApiAiRouteImport } from './routes/api.ai'
-import { Route as DesignSystemIndexRouteImport } from './routes/design-system.index'
-import { Route as DesignSystemColorsRouteImport } from './routes/design-system.colors'
-import { Route as DesignSystemComponentsRouteImport } from './routes/design-system.components'
-import { Route as DesignSystemIconographyRouteImport } from './routes/design-system.iconography'
-import { Route as DesignSystemTypographyRouteImport } from './routes/design-system.typography'
-import { Route as Char91__componentChar93PreviewSplatRouteImport } from './routes/[__component].preview.$'
-import { Route as Char91__mockupChar93PreviewSplatRouteImport } from './routes/[__mockup].preview.$'
 import { Route as WorkspaceMeIndexRouteImport } from './routes/_workspace.me.index'
 import { Route as WorkspaceMeFeedbackRouteImport } from './routes/_workspace.me.feedback'
 import { Route as WorkspaceReviewsNewRouteImport } from './routes/_workspace.reviews.new'
@@ -57,43 +50,6 @@ const ApiAiRoute = ApiAiRouteImport.update({
   path: '/api/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
-  id: '/design-system/',
-  path: '/design-system/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemColorsRoute = DesignSystemColorsRouteImport.update({
-  id: '/design-system/colors',
-  path: '/design-system/colors',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemComponentsRoute = DesignSystemComponentsRouteImport.update({
-  id: '/design-system/components',
-  path: '/design-system/components',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemIconographyRoute = DesignSystemIconographyRouteImport.update({
-  id: '/design-system/iconography',
-  path: '/design-system/iconography',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemTypographyRoute = DesignSystemTypographyRouteImport.update({
-  id: '/design-system/typography',
-  path: '/design-system/typography',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Char91__componentChar93PreviewSplatRoute =
-  Char91__componentChar93PreviewSplatRouteImport.update({
-    id: '/__component/preview/$',
-    path: '/__component/preview/$',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char91__mockupChar93PreviewSplatRoute =
-  Char91__mockupChar93PreviewSplatRouteImport.update({
-    id: '/__mockup/preview/$',
-    path: '/__mockup/preview/$',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const WorkspaceMeIndexRoute = WorkspaceMeIndexRouteImport.update({
   id: '/me/',
   path: '/me/',
@@ -126,13 +82,6 @@ export interface FileRoutesByFullPath {
   '/overview': typeof WorkspaceOverviewRoute
   '/settings': typeof WorkspaceSettingsRoute
   '/api/ai': typeof ApiAiRoute
-  '/design-system/colors': typeof DesignSystemColorsRoute
-  '/design-system/components': typeof DesignSystemComponentsRoute
-  '/design-system/iconography': typeof DesignSystemIconographyRoute
-  '/design-system/typography': typeof DesignSystemTypographyRoute
-  '/design-system/': typeof DesignSystemIndexRoute
-  '/__component/preview/$': typeof Char91__componentChar93PreviewSplatRoute
-  '/__mockup/preview/$': typeof Char91__mockupChar93PreviewSplatRoute
   '/me/feedback': typeof WorkspaceMeFeedbackRoute
   '/reviews/new': typeof WorkspaceReviewsNewRoute
   '/team/$employeeId': typeof WorkspaceTeamEmployeeIdRoute
@@ -145,13 +94,6 @@ export interface FileRoutesByTo {
   '/overview': typeof WorkspaceOverviewRoute
   '/settings': typeof WorkspaceSettingsRoute
   '/api/ai': typeof ApiAiRoute
-  '/design-system/colors': typeof DesignSystemColorsRoute
-  '/design-system/components': typeof DesignSystemComponentsRoute
-  '/design-system/iconography': typeof DesignSystemIconographyRoute
-  '/design-system/typography': typeof DesignSystemTypographyRoute
-  '/design-system': typeof DesignSystemIndexRoute
-  '/__component/preview/$': typeof Char91__componentChar93PreviewSplatRoute
-  '/__mockup/preview/$': typeof Char91__mockupChar93PreviewSplatRoute
   '/me/feedback': typeof WorkspaceMeFeedbackRoute
   '/reviews/new': typeof WorkspaceReviewsNewRoute
   '/team/$employeeId': typeof WorkspaceTeamEmployeeIdRoute
@@ -166,13 +108,6 @@ export interface FileRoutesById {
   '/_workspace/overview': typeof WorkspaceOverviewRoute
   '/_workspace/settings': typeof WorkspaceSettingsRoute
   '/api/ai': typeof ApiAiRoute
-  '/design-system/colors': typeof DesignSystemColorsRoute
-  '/design-system/components': typeof DesignSystemComponentsRoute
-  '/design-system/iconography': typeof DesignSystemIconographyRoute
-  '/design-system/typography': typeof DesignSystemTypographyRoute
-  '/design-system/': typeof DesignSystemIndexRoute
-  '/__component/preview/$': typeof Char91__componentChar93PreviewSplatRoute
-  '/__mockup/preview/$': typeof Char91__mockupChar93PreviewSplatRoute
   '/_workspace/me/feedback': typeof WorkspaceMeFeedbackRoute
   '/_workspace/reviews/new': typeof WorkspaceReviewsNewRoute
   '/_workspace/team/$employeeId': typeof WorkspaceTeamEmployeeIdRoute
@@ -187,13 +122,6 @@ export interface FileRouteTypes {
     | '/overview'
     | '/settings'
     | '/api/ai'
-    | '/design-system/colors'
-    | '/design-system/components'
-    | '/design-system/iconography'
-    | '/design-system/typography'
-    | '/design-system/'
-    | '/__component/preview/$'
-    | '/__mockup/preview/$'
     | '/me/feedback'
     | '/reviews/new'
     | '/team/$employeeId'
@@ -206,13 +134,6 @@ export interface FileRouteTypes {
     | '/overview'
     | '/settings'
     | '/api/ai'
-    | '/design-system/colors'
-    | '/design-system/components'
-    | '/design-system/iconography'
-    | '/design-system/typography'
-    | '/design-system'
-    | '/__component/preview/$'
-    | '/__mockup/preview/$'
     | '/me/feedback'
     | '/reviews/new'
     | '/team/$employeeId'
@@ -226,13 +147,6 @@ export interface FileRouteTypes {
     | '/_workspace/overview'
     | '/_workspace/settings'
     | '/api/ai'
-    | '/design-system/colors'
-    | '/design-system/components'
-    | '/design-system/iconography'
-    | '/design-system/typography'
-    | '/design-system/'
-    | '/__component/preview/$'
-    | '/__mockup/preview/$'
     | '/_workspace/me/feedback'
     | '/_workspace/reviews/new'
     | '/_workspace/team/$employeeId'
@@ -245,13 +159,6 @@ export interface RootRouteChildren {
   WorkspaceRoute: typeof WorkspaceRouteWithChildren
   Char91indexChar93Route: typeof Char91indexChar93Route
   ApiAiRoute: typeof ApiAiRoute
-  DesignSystemColorsRoute: typeof DesignSystemColorsRoute
-  DesignSystemComponentsRoute: typeof DesignSystemComponentsRoute
-  DesignSystemIconographyRoute: typeof DesignSystemIconographyRoute
-  DesignSystemTypographyRoute: typeof DesignSystemTypographyRoute
-  DesignSystemIndexRoute: typeof DesignSystemIndexRoute
-  Char91__componentChar93PreviewSplatRoute: typeof Char91__componentChar93PreviewSplatRoute
-  Char91__mockupChar93PreviewSplatRoute: typeof Char91__mockupChar93PreviewSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -296,55 +203,6 @@ declare module '@tanstack/react-router' {
       path: '/api/ai'
       fullPath: '/api/ai'
       preLoaderRoute: typeof ApiAiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system/': {
-      id: '/design-system/'
-      path: '/design-system'
-      fullPath: '/design-system/'
-      preLoaderRoute: typeof DesignSystemIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system/colors': {
-      id: '/design-system/colors'
-      path: '/design-system/colors'
-      fullPath: '/design-system/colors'
-      preLoaderRoute: typeof DesignSystemColorsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system/components': {
-      id: '/design-system/components'
-      path: '/design-system/components'
-      fullPath: '/design-system/components'
-      preLoaderRoute: typeof DesignSystemComponentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system/iconography': {
-      id: '/design-system/iconography'
-      path: '/design-system/iconography'
-      fullPath: '/design-system/iconography'
-      preLoaderRoute: typeof DesignSystemIconographyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system/typography': {
-      id: '/design-system/typography'
-      path: '/design-system/typography'
-      fullPath: '/design-system/typography'
-      preLoaderRoute: typeof DesignSystemTypographyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/__component/preview/$': {
-      id: '/__component/preview/$'
-      path: '/__component/preview/$'
-      fullPath: '/__component/preview/$'
-      preLoaderRoute: typeof Char91__componentChar93PreviewSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/__mockup/preview/$': {
-      id: '/__mockup/preview/$'
-      path: '/__mockup/preview/$'
-      fullPath: '/__mockup/preview/$'
-      preLoaderRoute: typeof Char91__mockupChar93PreviewSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_workspace/me/': {
@@ -414,14 +272,6 @@ const rootRouteChildren: RootRouteChildren = {
   WorkspaceRoute: WorkspaceRouteWithChildren,
   Char91indexChar93Route: Char91indexChar93Route,
   ApiAiRoute: ApiAiRoute,
-  DesignSystemColorsRoute: DesignSystemColorsRoute,
-  DesignSystemComponentsRoute: DesignSystemComponentsRoute,
-  DesignSystemIconographyRoute: DesignSystemIconographyRoute,
-  DesignSystemTypographyRoute: DesignSystemTypographyRoute,
-  DesignSystemIndexRoute: DesignSystemIndexRoute,
-  Char91__componentChar93PreviewSplatRoute:
-    Char91__componentChar93PreviewSplatRoute,
-  Char91__mockupChar93PreviewSplatRoute: Char91__mockupChar93PreviewSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
