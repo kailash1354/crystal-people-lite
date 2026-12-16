@@ -1,0 +1,4 @@
+framework: react
+css_framework: tailwind
+source_type: local
+starter_template: custom_design_system
