@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { toast } from "@/components/ui/toaster";
-import { ArrowRight } from "@/components/icons";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { cn, focusRing } from "@/lib/utils";
 import { homeFor } from "@/app/access";
 import { PersonAvatar } from "@/app/components/person";
@@ -184,19 +184,17 @@ function LoginPage() {
               </div>
             )}
           </section>
+
+          <Button asChild variant="secondary" size="lg" className="w-full border-brand/50 text-brand hover:bg-brand/10">
+            <a href="https://kailashaghav.vercel.app/" target="_blank" rel="noreferrer">
+              Built by Kailash Aghav — Portfolio
+              <Icon icon={ArrowUpRight} size="sm" />
+            </a>
+          </Button>
         </div>
 
         <Text size="caption" tone="muted">
-          Sample data only. Built by{" "}
-          <a
-            href="https://kailashaghav.vercel.app/"
-            target="_blank"
-            rel="noreferrer"
-            className={cn("rounded-sm text-brand underline-offset-4 hover:underline", focusRing)}
-          >
-            Kailash Aghav
-          </a>
-          .
+          Sample data only.
         </Text>
       </main>
 
